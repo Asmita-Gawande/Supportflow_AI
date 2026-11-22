@@ -1,0 +1,113 @@
+# ShopEase Order Cancellation Policy
+Policy ID: CAN-001
+Version: 1.0
+Business: ShopEase (fictional e-commerce company)
+
+## 1. Purpose
+
+This policy defines how order cancellation requests should be evaluated. SupportFlow AI must consider the current order status before recommending whether an order can be cancelled.
+
+## 2. General Rules
+
+- A cancellation request does not mean the order has already been cancelled.
+- The system must verify the order ID and current order status before recommending a cancellation outcome.
+- Cancellation eligibility depends on the order's fulfillment and shipping status.
+- SupportFlow AI must not claim an order was cancelled unless the order system confirms it.
+- If the order status is missing, conflicting, or unavailable, the ticket must be sent for human review.
+
+## 3. Cancellation by Order Status
+
+### 3.1 Order Placed, Not Yet Processed
+
+- If the order is confirmed as placed but processing has not started, the system may explain that cancellation can be requested.
+- Actual cancellation must only be confirmed after the order system records it.
+- If the system cannot verify whether processing has started, human review is required.
+
+### 3.2 Order Being Processed
+
+- Once processing has started, cancellation may depend on the current fulfillment stage.
+- SupportFlow AI must not automatically promise that cancellation is possible.
+- The request should be sent for human review if the order cannot be cancelled through a verified system action.
+
+### 3.3 Order Packed
+
+- A packed order may already be prepared for dispatch.
+- Cancellation eligibility must be verified using the current order status and applicable operational rules.
+- If eligibility cannot be established, the ticket must be sent for human review.
+
+### 3.4 Order Shipped or In Transit
+
+- A shipped order may no longer be eligible for ordinary pre-shipment cancellation.
+- SupportFlow AI must explain that the request requires a status check rather than promise cancellation.
+- The support team may need to assess available delivery, return, or refusal options.
+- The system must not invent a guaranteed refusal or return procedure.
+
+### 3.5 Order Delivered
+
+- A delivered order must not be treated as an ordinary pending cancellation.
+- If the customer no longer wants the product, the system should consult the ShopEase Return Policy.
+- Refund eligibility must be evaluated separately under the ShopEase Refund Policy.
+
+### 3.6 Order Already Cancelled
+
+- If the order system confirms cancellation, SupportFlow AI may communicate the recorded status.
+- The system must not initiate or claim a second cancellation.
+- If the customer asks about their money, the system must consult the Refund Policy and verify the refund status where possible.
+
+## 4. Cancellation and Refunds
+
+- Cancellation and refund are separate events.
+- Cancelling an order does not, by itself, prove that a refund has been processed.
+- If payment was collected, the refund status must be checked against verified transaction records.
+- SupportFlow AI must not invent refund amounts, payment destinations, or processing timelines.
+
+## 5. Partial Cancellation
+
+- If a customer wants to cancel only one item from a multi-item order, the system must identify the specific item.
+- Partial cancellation eligibility must be verified against the order system.
+- If the system cannot distinguish the item or confirm the outcome, human review is required.
+
+## 6. Duplicate Cancellation Requests
+
+- Repeated cancellation requests for the same order should be checked against the existing order status.
+- Repeated messages must not cause the system to claim that multiple cancellations occurred.
+- Conflicting requests or statuses require verification.
+
+## 7. Information Required
+
+A cancellation request may require:
+
+- Valid order ID
+- Customer's cancellation reason, if provided
+- Current order status
+- Item details for partial cancellations
+- Payment status when a refund question is involved
+
+The system must request missing essential details or route the ticket for human review.
+
+## 8. Human Review Conditions
+
+Human review is required when:
+
+- The order ID cannot be verified.
+- The current order status is unavailable or conflicting.
+- The order is already being processed, packed, shipped, or delivered and cancellation eligibility is unclear.
+- The customer requests a partial cancellation that cannot be verified.
+- A cancellation outcome conflicts with the recorded order status.
+- The customer disputes the cancellation or raises a related payment issue.
+- The applicable policy does not clearly cover the situation.
+
+## 9. SupportFlow AI Decision Requirements
+
+- The system may explain cancellation rules based on verified order status.
+- The system must distinguish a cancellation request from a confirmed cancellation.
+- No cancellation should be reported as successful without confirmation from the order system.
+- Refund questions must be handled using the Refund Policy.
+- Uncertain or exceptional cases must be sent for human review.
+- The system must record the basis for its recommendation where possible.
+
+## 10. Policy Limitations
+
+This is a fictional demonstration policy created for the SupportFlow AI project. It is not a verified policy of a real retailer.
+
+Where cancellation eligibility cannot be established, SupportFlow AI must request clarification or route the case for human review rather than inventing an outcome.

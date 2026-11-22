@@ -1,0 +1,61 @@
+# ShopEase Return Policy
+Policy ID: RET-001
+Version: 1.0
+Business: ShopEase (fictional e-commerce company)
+
+## 1. Standard Return Eligibility
+- Customers may request a return within 7 calendar days of the recorded delivery date.
+- Products must be unused and undamaged by the customer.
+- Original packaging and included accessories should be provided where applicable.
+- A valid order ID is required.
+- Submitting a request within the return window does not guarantee approval.
+
+## 2. Electronics
+- Eligible electronics may be returned within 7 calendar days of delivery.
+- Products should include their original accessories, cables, and manuals where applicable.
+- Reported defects or damage must be assessed separately from change-of-mind returns.
+- Missing accessories, signs of use, or unclear product condition may require human review.
+
+## 3. Clothing and Footwear
+- Items must be unused, unwashed, and have their original tags where applicable.
+- Worn, washed, altered, or customer-damaged items require review.
+- Hygiene-sensitive products may have additional restrictions.
+
+## 4. Home Appliances
+- Eligibility depends on the product condition and applicable category rules.
+- Installed or used appliances, missing components, and unclear damage claims require human review.
+
+## 5. Personal-Care Products
+- Opened personal-care products are not eligible for standard returns.
+- Damaged, defective, or incorrect items may qualify for an exception assessment.
+- SupportFlow AI must not automatically reject a damage complaint solely because the product category has restrictions.
+
+## 6. Damaged, Defective, or Incorrect Products
+- Customers should report the issue and provide their order ID.
+- Support may request photographs, serial numbers, or other relevant evidence.
+- A missing photograph does not automatically prove that a claim is invalid.
+- Unclear or disputed claims require human review.
+
+## 7. Return Window
+- The recorded delivery date is used to calculate the 7-calendar-day return window.
+- If the delivery date is missing or conflicting, the system must request clarification or send the ticket for human review.
+- The system must not invent dates or automatically reject a disputed request without verification.
+
+## 8. Missing Packaging or Accessories
+- Missing packaging or accessories must be recorded during assessment.
+- If their absence affects eligibility and the outcome is unclear, human review is required.
+
+## 9. Information Required
+A return request may require:
+- Order ID
+- Product name or category
+- Delivery date, if unavailable in the order system
+- Reason for return
+- Product condition
+- Supporting evidence when relevant
+
+## 10. Return Approval and Refunds
+- A return request is not automatically approved.
+- SupportFlow AI must not promise a return or refund before eligibility is confirmed.
+- Refund processing follows the separate ShopEase Refund Policy.
+- Return approval does not mean that

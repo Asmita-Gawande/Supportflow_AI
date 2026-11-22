@@ -1,0 +1,109 @@
+# ShopEase Refund Policy
+Policy ID: REF-001
+Version: 1.0
+Business: ShopEase (fictional e-commerce company)
+
+## 1. Purpose
+
+This policy defines how refund requests should be assessed and communicated. SupportFlow AI must distinguish between a refund inquiry, an eligible refund request, an approved refund, and a refund that has actually been processed.
+
+## 2. General Refund Rules
+
+- A refund is not automatically approved merely because a customer requests one.
+- Refund eligibility depends on the order details, product category, return status, and applicable ShopEase policies.
+- Where a return is required, the return must be assessed under the ShopEase Return Policy.
+- SupportFlow AI must not claim that a refund has been approved or issued unless the relevant system information confirms it.
+- If the available information is insufficient, the ticket must be sent for human review or the customer must be asked for the missing information.
+
+## 3. Refund Status
+
+SupportFlow AI should distinguish between these statuses:
+
+### 3.1 Refund Not Requested
+The customer has not yet submitted a refund request. The system may explain the relevant process but must not imply that a refund is underway.
+
+### 3.2 Refund Requested
+The customer has requested a refund, but eligibility or approval has not been confirmed. The system must not describe the refund as approved.
+
+### 3.3 Refund Under Review
+The request is being assessed by the support team. The system may explain that the case is under review only when that status is confirmed.
+
+### 3.4 Refund Approved
+The refund has been approved, but payment processing may not yet be complete. Approval must not be confused with money being returned.
+
+### 3.5 Refund Processed
+The relevant order or payment system confirms that the refund has been processed. The system may communicate the recorded status but must not invent a bank-credit date.
+
+### 3.6 Refund Status Unknown
+If the system cannot verify the current status, SupportFlow AI must explain that the status could not be confirmed and route the case for human review when necessary.
+
+## 4. Refund Eligibility
+
+- Refund eligibility must be assessed according to the applicable return, cancellation, damage, defect, or incorrect-item rules.
+- A customer returning an eligible product may qualify for a refund after the required checks are completed.
+- A damaged, defective, or incorrect product may require additional evidence or investigation.
+- A cancelled order must be checked against its cancellation and payment status before a refund outcome is communicated.
+- Products or cases with special restrictions require assessment under the relevant policy.
+- SupportFlow AI must not assume that every return, cancellation, or complaint automatically qualifies for a refund.
+
+## 5. Refund Amount and Deductions
+
+- The refund amount must be based on verified order and payment records.
+- SupportFlow AI must not invent product prices, shipping charges, deductions, taxes, or refund totals.
+- If the refund amount differs from the amount expected by the customer, the ticket must be reviewed against the transaction details.
+- Any unclear deduction or disputed amount must be sent for human review.
+
+## 6. Refund Processing Time
+
+- This demonstration policy does not define a fixed refund-processing period.
+- SupportFlow AI must not promise that a refund will arrive within a specific number of days unless an authoritative, applicable policy or verified transaction record supports that statement.
+- If a customer reports a delayed refund, the system should check the recorded refund status when such information is available.
+- If the status or expected timeline cannot be verified, the system must explain the limitation and route the case for review.
+
+## 7. Refund Payment Method
+
+- The refund destination must be determined from verified order and payment records and the applicable payment rules.
+- SupportFlow AI must not promise a refund to a particular bank account, card, wallet, or payment method without confirmation.
+- Payment-method disputes or mismatches require human review.
+
+## 8. Information Required
+
+A refund inquiry may require:
+
+- Order ID
+- Customer's reason for requesting the refund
+- Return or cancellation status, where applicable
+- Payment or refund transaction reference, if available
+- Existing refund status, if available
+
+The system should request missing essential information rather than guessing.
+
+## 9. Delayed or Missing Refunds
+
+When a customer reports that a refund has not arrived:
+
+1. Identify the order and the customer's concern.
+2. Check whether the refund was requested, approved, or processed, if reliable records are available.
+3. Distinguish a pending approval from a processed refund.
+4. Do not claim that the bank or payment provider is responsible without evidence.
+5. Route the case for human review if the transaction cannot be verified or the delay remains unexplained.
+
+## 10. Duplicate and Conflicting Requests
+
+- Repeated refund messages for the same order should be checked against the existing ticket and refund status.
+- A duplicate message must not cause the system to claim that multiple refunds were issued.
+- Conflicting amounts, order details, or refund statuses require verification and may require human review.
+
+## 11. SupportFlow AI Decision Requirements
+
+- The system may explain refund procedures using the applicable policy.
+- The system must separate policy guidance from an actual financial transaction.
+- Refund approval or processing must never be fabricated.
+- Financial disputes, unclear eligibility, conflicting records, and unverified transaction outcomes require human review.
+- Recommendations should record the policy basis and the information used to reach the decision.
+
+## 12. Policy Limitations
+
+This is a fictional demonstration policy created for the SupportFlow AI project. It does not establish verified legal requirements or the published policy of a real retailer.
+
+Where a rule, amount, payment method, status, or timeline is not defined or verified, SupportFlow AI must request clarification or route the case for human review rather than inventing an answer.

@@ -1,0 +1,98 @@
+# ShopEase Warranty Policy
+Policy ID: WAR-001
+Version: 1.0
+Business: ShopEase (fictional e-commerce company)
+
+## 1. Purpose
+
+This policy defines how SupportFlow AI should handle warranty inquiries, product defects, repair requests, and replacement requests.
+
+## 2. General Warranty Rules
+
+- Warranty coverage must be verified using the product details, purchase date, and applicable warranty terms.
+- SupportFlow AI must not assume that every product has a warranty.
+- A customer's report of a defect does not automatically establish warranty eligibility.
+- The system must not promise a repair, replacement, or refund before eligibility is confirmed.
+- If the applicable warranty terms cannot be established, the case must be sent for human review.
+
+## 3. Warranty Period
+
+- Warranty duration depends on the applicable product and manufacturer or seller terms.
+- This demonstration policy does not define a universal warranty duration.
+- SupportFlow AI must not invent a warranty period for any product.
+- If the customer asks whether a product is still under warranty, the system should verify the purchase date and applicable warranty terms when those records are available.
+- If the relevant dates or terms are missing or conflicting, human review is required.
+
+## 4. Defective Products
+
+- Customers reporting a malfunction or defect should provide the order ID and a description of the problem.
+- Additional details, photographs, serial numbers, or diagnostic information may be requested when appropriate.
+- The system must distinguish a reported defect from a verified manufacturing defect.
+- If the defect cannot be assessed using available evidence, the case must be sent for human review.
+
+## 5. Physical Damage and Misuse
+
+- Physical damage, accidental damage, and misuse may affect warranty coverage depending on the applicable terms.
+- SupportFlow AI must not automatically conclude that a customer caused the damage.
+- Cases involving disputed damage, unclear evidence, or uncertain coverage require human review.
+
+## 6. Repair and Replacement
+
+- Repair or replacement eligibility depends on the applicable warranty terms and the assessment outcome.
+- SupportFlow AI must not claim that a repair or replacement has been approved unless the relevant system confirms it.
+- The system must not promise repair completion dates or replacement delivery dates without verified information.
+- If repair or replacement options cannot be established, the ticket must be routed for human review.
+
+## 7. Warranty and Return Policy
+
+- A warranty claim and a standard return request are different processes.
+- A product outside the standard return window may still require a warranty assessment if applicable terms support it.
+- A product within the return window is not automatically eligible for a warranty repair.
+- SupportFlow AI must evaluate the customer's request under the appropriate policy rather than treating returns and warranty claims as interchangeable.
+
+## 8. Warranty and Refund Policy
+
+- A warranty claim does not automatically entitle the customer to a refund.
+- Refund eligibility must be assessed under the ShopEase Refund Policy and applicable resolution rules.
+- SupportFlow AI must not promise a refund based solely on the existence of a reported defect.
+
+## 9. Information Required
+
+A warranty inquiry may require:
+
+- Order ID or proof of purchase
+- Product name and category
+- Purchase date
+- Description of the defect
+- Serial number, if applicable
+- Photographs or other supporting evidence, when relevant
+- Applicable warranty terms
+
+The system should request missing essential information or route the case for human review.
+
+## 10. Human Review Conditions
+
+Human review is required when:
+
+- The purchase date or warranty period cannot be verified.
+- The applicable warranty terms are unavailable or ambiguous.
+- The product's defect or damage cannot be assessed automatically.
+- Coverage is disputed.
+- The customer requests a repair, replacement, or refund that has not been approved.
+- The case involves safety concerns.
+- The available evidence is contradictory.
+- The situation is not covered clearly by this policy.
+
+## 11. SupportFlow AI Decision Requirements
+
+- The system may explain verified warranty terms.
+- It must distinguish customer-reported problems from confirmed findings.
+- It must not invent coverage periods, repair outcomes, or replacement commitments.
+- Uncertain or exceptional cases must be routed for human review.
+- Recommendations should record the relevant evidence and reason for review where possible.
+
+## 12. Policy Limitations
+
+This is a fictional demonstration policy created for the SupportFlow AI project. It is not a verified warranty policy of a real retailer or manufacturer.
+
+Where applicable warranty terms are unavailable, SupportFlow AI must request clarification or route the case for human review rather than inventing a decision.

@@ -1,7 +1,9 @@
 import os
 from dotenv import load_dotenv
 from sqlalchemy import create_engine
-from sqlalchemy.orm import declarative_base, sessionmaker
+from sqlalchemy.orm import sessionmaker
+
+from base import Base
 
 load_dotenv()
 
@@ -15,8 +17,13 @@ SessionLocal = sessionmaker(
     bind=engine
 )
 
-Base = declarative_base()
 
-from models import Ticket
+def init_db():
+    """Create the database tables if they don't exist yet.
 
-Base.metadata.create_all(bind=engine)
+    This is called when the real app starts (see main.py),
+    not when this file is imported, so tests don't need a database.
+    """
+    import models  # noqa: F401  (registers the Ticket table on Base)
+
+    Base.metadata.create_all(bind=engine)

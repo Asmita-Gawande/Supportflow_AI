@@ -1,0 +1,146 @@
+# ShopEase SupportFlow AI Decision Rules
+Policy ID: DEC-001
+Version: 1.0
+Business: ShopEase (fictional e-commerce company)
+
+## 1. Purpose
+
+This document defines how SupportFlow AI should recommend a resolution path for customer-support tickets.
+
+The system has three primary decision outcomes:
+
+- auto_resolve
+- human_review
+- escalate
+
+These outcomes represent recommended handling paths. They do not automatically mean that a refund, cancellation, return, or replacement has been approved.
+
+## 2. Decision Inputs
+
+The current system uses the following inputs:
+
+- Intent: the type of customer request, such as delivery, return, refund, or cancellation.
+- Sentiment: the detected emotional tone, such as negative or neutral.
+- Priority: the urgency level assigned to the ticket.
+- Customer message: the original text submitted by the customer.
+
+As the project grows, additional inputs may include:
+
+- Verified order status
+- Product category
+- Delivery date
+- Return eligibility
+- Refund status
+- Relevant policy passages
+- Confidence in the system's analysis
+
+The system must distinguish between information extracted from a message and facts verified by an authoritative order or payment system.
+
+## 3. High-Priority Tickets
+
+- Tickets classified as high priority must be sent for human review under the current demonstration rules.
+- Examples include messages containing urgent language or strong frustration indicators.
+- High priority does not prove that a complaint is valid or that a particular resolution is required.
+- If a ticket involves a safety concern or a serious unresolved issue, it may require escalation according to the applicable handling procedure.
+
+## 4. Recognized Intents
+
+The current system recognizes these intents:
+
+- return
+- refund
+- cancellation
+- delivery
+- other
+
+If a message matches a recognized intent and does not trigger a higher-priority rule, the current demonstration engine may recommend auto_resolve.
+
+However, auto_resolve means that the ticket is eligible for the automated handling path. It must not be interpreted as automatic approval of a refund, cancellation, or return.
+
+## 5. Unrecognized or Unclear Requests
+
+- Tickets classified as other must be escalated under the current demonstration rules.
+- If a message contains multiple requests or conflicting information, the system should prefer human review when the correct action cannot be determined.
+- The system must not invent a customer intent when the message is unclear.
+- Missing information should be requested or reviewed rather than guessed.
+
+## 6. Rule Precedence
+
+The following precedence applies to the current demonstration engine:
+
+1. If priority is high, recommend human_review.
+2. Otherwise, if intent is other, recommend escalate.
+3. Otherwise, recommend auto_resolve for a recognized intent.
+
+Additional safety, policy-eligibility, and confidence checks should be added before enabling real automatic customer actions.
+
+## 7. Policy-Based Checks
+
+Before an automated response or resolution is proposed, the system should consult the relevant policy:
+
+- Return requests: ShopEase Return Policy
+- Refund requests: ShopEase Refund Policy
+- Cancellation requests: ShopEase Order Cancellation Policy
+- Shipping complaints: ShopEase Shipping and Delivery Policy
+- Warranty requests: ShopEase Warranty Policy
+
+If a policy does not cover the situation or the relevant facts are unavailable, the system should not invent an answer.
+
+## 8. Human Review Conditions
+
+Human review should be required when:
+
+- The ticket has high priority.
+- The customer's request is ambiguous or contradictory.
+- Important order or transaction information is missing.
+- Policy eligibility cannot be established.
+- The customer disputes a previous outcome.
+- A refund, cancellation, return, or replacement requires approval that the system cannot verify.
+- The case involves a safety concern or another sensitive exception.
+- The available evidence is insufficient for a reliable recommendation.
+
+## 9. Escalation Conditions
+
+Escalation is intended for cases that the current automated workflow cannot handle appropriately.
+
+Examples include:
+
+- An unrecognized intent under the current demonstration rules.
+- A complaint outside the available policy coverage.
+- A repeated unresolved issue requiring additional investigation.
+- A case that remains unresolved after ordinary support handling.
+
+Escalation and human review may overlap operationally. The project should define their exact workflow separately before deployment.
+
+## 10. Confidence and Evidence
+
+- The current rule-based system does not calculate a calibrated confidence score.
+- Future versions may introduce confidence checks using validated extraction and retrieval results.
+- A low-confidence or poorly supported recommendation should be sent for review.
+- The system should retain the reason for its recommendation and the policy evidence used.
+- A confident classification does not prove that the underlying customer claim is true.
+
+## 11. Audit and Transparency
+
+For each ticket, the system should aim to record:
+
+- Original customer message
+- Detected intent, sentiment, and priority
+- Recommended decision
+- Relevant policy reference
+- Reason for the decision
+- Human review outcome, when applicable
+
+The system must not claim that an external action was completed unless the relevant system confirms it.
+
+## 12. Important Implementation Note
+
+This document describes the intended business rules for the SupportFlow AI project. The current Python decision_engine.py implements only the simple precedence rules in Section 6.
+
+The additional policy checks, evidence tracking, confidence assessment, and human-review workflow must be implemented and tested before the system can enforce them.
+
+## 13. Policy Limitations
+
+These are fictional demonstration rules for ShopEase, not verified policies of a real retailer.
+
+SupportFlow AI is a decision-support prototype. It must not claim to have completed a refund, return, cancellation, or other external transaction merely because it recommended a handling path.

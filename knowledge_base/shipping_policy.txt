@@ -1,0 +1,108 @@
+# ShopEase Shipping and Delivery Policy
+Policy ID: SHP-001
+Version: 1.0
+Business: ShopEase (fictional e-commerce company)
+
+## 1. Purpose
+
+This policy defines how SupportFlow AI should handle shipping and delivery inquiries, including delayed shipments, tracking problems, missing packages, and incorrect delivery statuses.
+
+## 2. General Rules
+
+- Delivery estimates and shipment statuses must come from verified order or carrier records.
+- SupportFlow AI must not invent tracking numbers, delivery dates, carrier updates, or shipment locations.
+- A customer reporting a delay does not automatically mean the shipment is lost.
+- The system must distinguish between an order that has not shipped, an order in transit, and an order marked as delivered.
+- If the relevant shipment information is unavailable or conflicting, the system must request clarification or route the ticket for human review.
+
+## 3. Order Not Yet Shipped
+
+- If an order is confirmed as not shipped, the system may communicate the recorded order status.
+- The system must not claim that the package is in transit before dispatch is confirmed.
+- If the shipment is delayed beyond a verified estimate, the ticket should be assessed using available order information.
+- If no reliable estimate is available, the system must not promise a delivery date.
+
+## 4. Delayed Shipment
+
+- If tracking records show that a shipment is still in transit, SupportFlow AI may explain the latest verified status.
+- If the recorded delivery estimate has passed, the system should flag the ticket for investigation according to the available operational rules.
+- A delay alone must not be treated as proof that a package is lost.
+- If tracking has not updated or the shipment appears stalled, the ticket may require human review.
+- The system must not promise compensation, a replacement, or a refund unless an applicable policy and verified records support that outcome.
+
+## 5. Tracking Problems
+
+- If the customer reports an invalid or unavailable tracking link, the system should request or verify the order ID.
+- Tracking details must be retrieved from an authoritative order or carrier record when integration is available.
+- The system must not generate a fake tracking number or claim that a tracking page was checked when it was not.
+- If tracking information remains unavailable, the ticket must be routed for investigation.
+
+## 6. Order Marked as Delivered but Not Received
+
+- The system must distinguish a delivery-status dispute from an ordinary shipping delay.
+- SupportFlow AI should verify the recorded delivery status and available delivery details when accessible.
+- The customer may be asked to check the delivery location or with the intended recipient, where appropriate.
+- The system must not accuse the customer, courier, or another person of wrongdoing without evidence.
+- If the package cannot be located or delivery cannot be verified, the ticket must be sent for human review.
+- The system must not automatically deny the complaint solely because tracking says "delivered."
+
+## 7. Lost or Potentially Lost Packages
+
+- A shipment must not be classified as lost solely because it is late.
+- A lost-package assessment should rely on available tracking history, carrier investigation, and applicable operational rules.
+- If the shipment cannot be located after investigation, the support team must determine the appropriate resolution.
+- SupportFlow AI must not promise a replacement, refund, or compensation before eligibility is confirmed.
+
+## 8. Incorrect or Incomplete Delivery
+
+- If the customer reports receiving the wrong product or an incomplete shipment, the issue should be classified and assessed separately from a normal delay.
+- The system should record the order ID and the reported discrepancy.
+- Additional evidence may be requested when relevant.
+- If the discrepancy cannot be verified automatically, human review is required.
+
+## 9. Information Required
+
+A shipping inquiry may require:
+
+- Valid order ID
+- Customer's description of the delivery problem
+- Recorded order and shipment status
+- Tracking information, when available
+- Estimated delivery date, when available
+- Delivery confirmation details for a missing-package complaint
+
+If essential information is missing, the system should request it or route the case for human review.
+
+## 10. Escalation Conditions
+
+Human review or investigation is required when:
+
+- The order ID cannot be verified.
+- Shipment information is missing, stale, or contradictory.
+- A delivery estimate has passed and the shipment needs investigation.
+- An order is marked delivered but the customer reports non-receipt.
+- A package may be lost or delivered to the wrong location.
+- The customer reports an incorrect or incomplete delivery.
+- The customer requests compensation that cannot be verified under the applicable policy.
+- The situation is not covered clearly by this policy.
+
+## 11. Relationship to Other Policies
+
+- Cancellation requests must follow the ShopEase Cancellation Policy.
+- Return requests must follow the ShopEase Return Policy.
+- Refund requests must follow the ShopEase Refund Policy.
+- A shipping delay alone does not establish return or refund eligibility.
+
+## 12. SupportFlow AI Decision Requirements
+
+- The system may explain only the shipment information and rules it can support.
+- The system must distinguish verified facts from customer-reported information.
+- It must not claim to have contacted a courier or checked a tracking service unless that action actually occurred.
+- Uncertain, disputed, or exceptional cases must be routed for human review.
+- Recommendations should record the relevant evidence and reason for escalation where possible.
+
+## 13. Policy Limitations
+
+This is a fictional demonstration policy created for the SupportFlow AI project. It does not represent a verified policy of a real retailer.
+
+Where shipment information or resolution rules are unavailable, SupportFlow AI must request clarification or route the case for investigation rather than inventing an outcome.

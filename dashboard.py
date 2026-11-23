@@ -75,79 +75,120 @@ def count_table(series):
     return counts
 
 
-def donut(series, color_map):
-    data = count_table(series)
-    domain = list(data["label"])
-    colors = [color_for(label, color_map) for label in domain]
-    chart = (
-        alt.Chart(data)
-        .mark_arc(innerRadius=60)
-        .encode(
-            theta=alt.Theta("count:Q"),
+def donut(title, series, color_map):
+    with st.container(border=True):
+        st.markdown(f"#### {title}")
+        data = count_table(series)
+        domain = list(data["label"])
+        colors = [color_for(label, color_map) for label in domain]
+        total_items = int(data["count"].sum())
+
+        base = alt.Chart(data).encode(
+            theta=alt.Theta("count:Q", stack=True),
             color=alt.Color(
                 "label:N",
                 scale=alt.Scale(domain=domain, range=colors),
                 legend=alt.Legend(title=None),
             ),
-            tooltip=["label", "count"],
+            tooltip=[
+                alt.Tooltip("label:N", title="Category"),
+                alt.Tooltip("count:Q", title="Tickets"),
+            ],
         )
-        .properties(height=280)
-    )
-    show_chart(chart)
+
+        ring = base.mark_arc(innerRadius=68, outerRadius=102, cornerRadius=4)
+
+        center_num = (
+            alt.Chart(pd.DataFrame({"text": [str(total_items)]}))
+            .mark_text(
+                size=24,
+                fontWeight="bold",
+                font="JetBrains Mono, monospace",
+                color="#F8FAFC",
+                dy=-6,
+            )
+            .encode(text="text:N")
+        )
+        center_sub = (
+            alt.Chart(pd.DataFrame({"text": ["TOTAL"]}))
+            .mark_text(
+                size=10,
+                fontWeight="bold",
+                font="Inter, sans-serif",
+                color="#94A3B8",
+                dy=14,
+            )
+            .encode(text="text:N")
+        )
+
+        show_chart((ring + center_num + center_sub).properties(height=255))
 
 
-def bars(series, color_map=None):
-    data = count_table(series)
-    domain = list(data["label"])
-    if color_map:
-        colors = [color_for(label, color_map) for label in domain]
-    else:
-        colors = [DEFAULT_COLOR] * len(domain)
-    chart = (
-        alt.Chart(data)
-        .mark_bar(cornerRadiusTopLeft=6, cornerRadiusTopRight=6, size=38)
-        .encode(
-            x=alt.X("label:N", sort="-y", title=None,
-                    axis=alt.Axis(labelAngle=0, labelLimit=110)),
-            y=alt.Y("count:Q", title=None, axis=alt.Axis(tickMinStep=1)),
-            color=alt.Color(
-                "label:N",
-                scale=alt.Scale(domain=domain, range=colors),
-                legend=None,
-            ),
-            tooltip=["label", "count"],
+def bars(title, series, color_map=None):
+    with st.container(border=True):
+        st.markdown(f"#### {title}")
+        data = count_table(series)
+        domain = list(data["label"])
+        if color_map:
+            colors = [color_for(label, color_map) for label in domain]
+        else:
+            colors = [DEFAULT_COLOR] * len(domain)
+
+        chart = (
+            alt.Chart(data)
+            .mark_bar(cornerRadiusTopLeft=6, cornerRadiusTopRight=6, size=32)
+            .encode(
+                x=alt.X(
+                    "label:N",
+                    sort="-y",
+                    title=None,
+                    axis=alt.Axis(labelAngle=0, labelLimit=120),
+                ),
+                y=alt.Y("count:Q", title=None, axis=alt.Axis(tickMinStep=1)),
+                color=alt.Color(
+                    "label:N",
+                    scale=alt.Scale(domain=domain, range=colors),
+                    legend=None,
+                ),
+                tooltip=[
+                    alt.Tooltip("label:N", title="Category"),
+                    alt.Tooltip("count:Q", title="Tickets"),
+                ],
+            )
+            .properties(height=255)
         )
-        .properties(height=280)
-    )
-    show_chart(chart)
+        show_chart(chart)
 
 
 # ---------- Charts ----------
 left, right = st.columns(2)
 with left:
-    st.subheader("Decisions")
-    donut(df["decision"], DECISION_COLORS)
+    donut("Decisions", df["decision"], DECISION_COLORS)
 with right:
-    st.subheader("Customer intents")
-    bars(df["intent"])
+    bars("Customer intents", df["intent"])
 
 left, right = st.columns(2)
 with left:
-    st.subheader("Sentiment")
-    bars(df["sentiment"], SENTIMENT_COLORS)
+    bars("Sentiment", df["sentiment"], SENTIMENT_COLORS)
 with right:
-    st.subheader("Review status")
-    donut(df["review_status"], REVIEW_COLORS)
+    donut("Review status", df["review_status"], REVIEW_COLORS)
 
-st.subheader("Priority levels")
-bars(df["priority"], PRIORITY_COLORS)
+bars("Priority levels", df["priority"], PRIORITY_COLORS)
+
+st.write("")
 
 # ---------- Recent tickets ----------
-st.subheader("Recent tickets")
+hdr_col, btn_col = st.columns([5, 1])
+with hdr_col:
+    st.subheader("Recent tickets")
+with btn_col:
+    if st.button("↻ Refresh", use_container_width=True):
+        st.rerun()
+
 recent = pd.DataFrame(
     [
         {
-            "Ticket ID": t.get("id"),
+            "Ticket ID": f"#{t.get('id')}",
             "Customer": t.get("customer_name"),
             "Intent": pretty(t.get("intent")),
             "Sentiment": pretty(t.get("sentiment")),
@@ -167,10 +208,8 @@ st.dataframe(
         subset=["Sentiment", "Priority", "Decision", "Review Status"],
     ),
     hide_index=True,
+    use_container_width=True,
 )
 
-if st.button("Refresh data"):
-    st.rerun()
-
 st.divider()
-st.caption("SupportFlow AI | Final-Year Project Prototype | ShopEase")
+st.caption("SupportFlow AI · ShopEase Intelligent Resolution Engine")

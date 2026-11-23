@@ -18,7 +18,26 @@ setup_page("Ticket Queue", "🎫")
 hero(
     "Ticket Queue",
     "Human review of cases the engine is not allowed to close on its own",
-    "Human in the loop",
+    "Human in the Loop",
+)
+
+# Style secondary buttons inside review cards as clean red-outlined ghost buttons
+st.markdown(
+    """
+    <style>
+    [data-testid="stVerticalBlockBorderWrapper"] .stButton > button:not([kind="primary"]) {
+        background: transparent !important;
+        border: 1px solid rgba(239, 68, 68, 0.5) !important;
+        color: #F87171 !important;
+    }
+    [data-testid="stVerticalBlockBorderWrapper"] .stButton > button:not([kind="primary"]):hover {
+        background: rgba(239, 68, 68, 0.12) !important;
+        border-color: #EF4444 !important;
+        box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.2) !important;
+    }
+    </style>
+    """,
+    unsafe_allow_html=True,
 )
 
 flash = st.session_state.pop("flash", None)
@@ -55,8 +74,10 @@ with pending_tab:
 
             with st.container(border=True):
                 st.markdown(
-                    f"#### Ticket #{tid} · {ticket.get('customer_name')} "
-                    f"· Order {ticket.get('order_id') or '-'}"
+                    f"#### Ticket <span class='sf-mono'>#{tid}</span> · "
+                    f"{ticket.get('customer_name')} · "
+                    f"<span class='sf-mono'>{ticket.get('order_id') or '-'}</span>",
+                    unsafe_allow_html=True,
                 )
                 st.markdown(
                     badge(ticket.get("decision"), DECISION_COLORS)
@@ -65,27 +86,29 @@ with pending_tab:
                     + badge(ticket.get("intent")),
                     unsafe_allow_html=True,
                 )
+                st.write("")
                 st.markdown(
                     '<div class="sf-label">Customer message</div>',
                     unsafe_allow_html=True,
                 )
-                st.write(ticket.get("message"))
+                st.info(ticket.get("message"))
 
                 edited = st.text_area(
                     "Reply to customer (you can edit it)",
                     value=original_response,
                     key=f"resp_{tid}",
-                    height=140,
+                    height=130,
                 )
                 note = st.text_input(
                     "Reviewer note (saved if you reject)",
                     key=f"note_{tid}",
+                    placeholder="Optional internal note explaining rejection...",
                 )
 
-                approve_col, reject_col, _ = st.columns([1, 1, 4])
+                approve_col, reject_col, _ = st.columns([1.2, 1.2, 4])
 
                 if approve_col.button(
-                    "Approve", key=f"ap_{tid}", type="primary"
+                    "✓ Approve", key=f"ap_{tid}", type="primary", use_container_width=True
                 ):
                     _, err = api_request(
                         "PATCH",
@@ -98,7 +121,9 @@ with pending_tab:
                     )
                     st.rerun()
 
-                if reject_col.button("Reject", key=f"rj_{tid}"):
+                if reject_col.button(
+                    "✕ Reject", key=f"rj_{tid}", use_container_width=True
+                ):
                     _, err = api_request(
                         "PATCH",
                         f"/tickets/{tid}/review",
@@ -121,7 +146,7 @@ with all_tab:
         table = pd.DataFrame(
             [
                 {
-                    "Ticket ID": t.get("id"),
+                    "Ticket ID": f"#{t.get('id')}",
                     "Customer": t.get("customer_name"),
                     "Order ID": t.get("order_id") or "-",
                     "Intent": pretty(t.get("intent")),
@@ -164,6 +189,7 @@ with all_tab:
                 ],
             ),
             hide_index=True,
+            use_container_width=True,
         )
 
         st.download_button(

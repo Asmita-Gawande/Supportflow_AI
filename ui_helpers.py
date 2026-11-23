@@ -14,6 +14,8 @@ CYAN = "#22D3EE"
 GRAY = "#64748B"
 DEFAULT_COLOR = "#818CF8"
 
+CHART_BG = "transparent"
+
 DECISION_COLORS = {
     "auto_resolve": GREEN,
     "human_review": AMBER,
@@ -64,40 +66,16 @@ DECISION_EXPLANATIONS = {
     "escalate": "This case is sensitive or urgent and goes to a senior agent.",
 }
 
-EXTRA_CSS = """
-section[data-testid="stSidebar"] {
-    background: #0D1428;
-    border-right: 1px solid #1F2A44;
-}
-.sf-brand {
-    font-size: 1.3rem;
-    font-weight: 700;
-    color: #F9FAFB;
-    letter-spacing: -0.3px;
-}
-.sf-brand-sub {
-    font-size: 0.8rem;
-    color: #9CA3AF;
-    margin-bottom: 0.4rem;
-}
-.sf-label {
-    font-size: 0.72rem;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: #9CA3AF;
-    margin-bottom: 0.3rem;
-}
-button[data-baseweb="tab"] {
-    font-weight: 600;
-}
-"""
-
 
 # -------------------- Text and colour helpers --------------------
 
 def pretty(value, fallback="Unknown"):
-    """Turn 'auto_resolve' into 'Auto Resolve'."""
-    if value is None or not str(value).strip():
+    """Turn 'auto_resolve' into 'Auto Resolve'. Missing values become the fallback."""
+    if value is None:
+        return fallback
+    if isinstance(value, float) and value != value:  # NaN (missing value)
+        return fallback
+    if not str(value).strip():
         return fallback
     return str(value).replace("_", " ").title()
 
@@ -105,6 +83,8 @@ def pretty(value, fallback="Unknown"):
 def color_for(label, color_map=None):
     """Find a colour for a label such as 'auto_resolve' or 'Auto Resolve'."""
     key = str(label).strip().lower().replace(" ", "_")
+    if key == "unknown":
+        return GRAY
     return (color_map or {}).get(key, DEFAULT_COLOR)
 
 
@@ -121,7 +101,7 @@ def badge(text, color_map=None):
     color = color_for(label, color_map)
     return (
         f'<span class="sf-badge" '
-        f'style="color:{color};border-color:{color}66;background:{color}1F">'
+        f'style="color:{color};border-color:{color}55;background:{color}1A">'
         f"{html.escape(label)}</span>"
     )
 
@@ -177,21 +157,30 @@ def api_online():
 # -------------------- Page layout --------------------
 
 def show_chart(chart):
-    """Apply the dark theme to an Altair chart and display it."""
+    """Apply clean dark-mode styling to an Altair chart."""
     chart = (
-        chart.configure_view(strokeWidth=0)
+        chart.configure(background=CHART_BG)
+        .configure_view(strokeWidth=0)
         .configure_axis(
-            labelColor="#9CA3AF",
-            gridColor="#1F2A44",
+            labelColor="#94A3B8",
+            labelFont="Inter, sans-serif",
+            labelFontSize=12,
+            gridColor="rgba(148, 163, 184, 0.08)",
             domain=False,
             ticks=False,
         )
-        .configure_legend(labelColor="#E5E7EB")
+        .configure_legend(
+            labelColor="#E2E8F0",
+            labelFont="Inter, sans-serif",
+            labelFontSize=12,
+            symbolType="circle",
+            orient="right",
+        )
     )
     try:
-        st.altair_chart(chart, width="stretch")
+        st.altair_chart(chart, theme=None, use_container_width=True)
     except TypeError:
-        st.altair_chart(chart, use_container_width=True)
+        st.altair_chart(chart, theme=None)
 
 
 def hero(title, subtitle, pill):
@@ -216,16 +205,22 @@ def setup_page(title, icon):
         layout="wide",
     )
     css = (Path(__file__).parent / "style.css").read_text(encoding="utf-8")
-    st.markdown(f"<style>{css}\n{EXTRA_CSS}</style>", unsafe_allow_html=True)
+    st.markdown(f"<style>{css}</style>", unsafe_allow_html=True)
 
     with st.sidebar:
         st.markdown(
-            '<div class="sf-brand">SupportFlow AI</div>'
+            '<div class="sf-brand"><span class="sf-brand-dot"></span>SupportFlow AI</div>'
             '<div class="sf-brand-sub">ShopEase decision engine</div>',
             unsafe_allow_html=True,
         )
         st.divider()
         if api_online():
-            st.success("API online")
+            st.markdown(
+                '<div class="sf-status-pill sf-status-online">● API Connected (8001)</div>',
+                unsafe_allow_html=True,
+            )
         else:
-            st.error("API offline. Start uvicorn.")
+            st.markdown(
+                '<div class="sf-status-pill sf-status-offline">● API Offline · Start uvicorn</div>',
+                unsafe_allow_html=True,
+            )

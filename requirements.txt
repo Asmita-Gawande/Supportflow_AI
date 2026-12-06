@@ -76,4 +76,3 @@ urllib3==2.8.0
 uvicorn==0.52.4
 watchdog==6.0.0
 websockets==17.3
-httpx

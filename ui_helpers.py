@@ -1,10 +1,16 @@
 import html
+import os
 from pathlib import Path
 
 import requests
 import streamlit as st
 
 API_URL = "http://127.0.0.1:8001"
+
+# Lists that the API returns in pages. The dashboard fetches every page.
+PAGED_PATHS = {"/tickets", "/tickets/pending-review"}
+PAGE_SIZE = 500
+MAX_PAGES = 20  # safety limit: at most 10,000 tickets
 
 GREEN = "#10B981"
 AMBER = "#F59E0B"
@@ -128,14 +134,32 @@ def is_open_escalation(ticket):
 
 # -------------------- API helpers --------------------
 
-def api_request(method, path, **kwargs):
-    """Call the FastAPI backend. Returns (data, error_message)."""
+def api_headers():
+    """Login header. Only used when SUPPORTFLOW_API_KEY is set."""
+    key = os.getenv("SUPPORTFLOW_API_KEY")
+    return {"X-API-Key": key} if key else {}
+
+
+def _single_request(method, path, **kwargs):
+    """Make ONE call to the FastAPI backend. Returns (data, error_message)."""
+    headers = {**api_headers(), **kwargs.pop("headers", {})}
+
     try:
         response = requests.request(
-            method, f"{API_URL}{path}", timeout=90, **kwargs
+            method,
+            f"{API_URL}{path}",
+            timeout=90,
+            headers=headers,
+            **kwargs,
         )
     except requests.exceptions.RequestException:
         return None, "Cannot reach the API. Is uvicorn running on port 8001?"
+
+    if response.status_code == 401:
+        return None, (
+            "Login failed (401). Set the same SUPPORTFLOW_API_KEY "
+            "for both the API and the dashboard."
+        )
 
     if response.status_code >= 400:
         try:
@@ -145,6 +169,43 @@ def api_request(method, path, **kwargs):
         return None, f"API error {response.status_code}: {detail}"
 
     return response.json(), None
+
+
+def _fetch_all_pages(path, **kwargs):
+    """Collect every page of a paged list into one list."""
+    all_items = []
+
+    for page in range(MAX_PAGES):
+        data, error = _single_request(
+            "GET",
+            path,
+            params={"skip": page * PAGE_SIZE, "limit": PAGE_SIZE},
+            **kwargs,
+        )
+        if error:
+            return None, error
+
+        if not isinstance(data, list):
+            return data, None
+
+        all_items.extend(data)
+
+        if len(data) < PAGE_SIZE:
+            break
+
+    return all_items, None
+
+
+def api_request(method, path, **kwargs):
+    """Call the FastAPI backend. Returns (data, error_message)."""
+    if (
+        method.upper() == "GET"
+        and path in PAGED_PATHS
+        and "params" not in kwargs
+    ):
+        return _fetch_all_pages(path, **kwargs)
+
+    return _single_request(method, path, **kwargs)
 
 
 def api_online():

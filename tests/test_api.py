@@ -18,6 +18,12 @@ class FakeQuery:
     def order_by(self, *args, **kwargs):
         return self
 
+    def offset(self, *args, **kwargs):
+        return self
+
+    def limit(self, *args, **kwargs):
+        return self
+
     def first(self):
         return self.ticket
 
@@ -66,7 +72,18 @@ def make_ticket(**changes):
     return SimpleNamespace(**data)
 
 
+def boom(*args, **kwargs):
+    """A function that always fails, used to test error handling."""
+    raise RuntimeError("simulated failure")
+
+
 # ---------- Fixtures (setup shared by the tests) ----------
+
+@pytest.fixture(autouse=True)
+def no_api_key(monkeypatch):
+    """Login is OFF in every test unless the test turns it on."""
+    monkeypatch.delenv("SUPPORTFLOW_API_KEY", raising=False)
+
 
 @pytest.fixture
 def make_client(monkeypatch):
@@ -84,16 +101,16 @@ def make_client(monkeypatch):
 def fake_ai(monkeypatch):
     """Returns a function that fakes ticket analysis, policy search and reply."""
 
-    def setup(intent="refund", sentiment="neutral", priority="low"):
-        monkeypatch.setattr(
-            main,
-            "analyze_ticket",
-            lambda message: {
-                "intent": intent,
-                "sentiment": sentiment,
-                "priority": priority,
-            },
-        )
+    def setup(intent="delivery", sentiment="neutral", priority="low", confidence=None):
+        analysis = {
+            "intent": intent,
+            "sentiment": sentiment,
+            "priority": priority,
+        }
+        if confidence is not None:
+            analysis["confidence"] = confidence
+
+        monkeypatch.setattr(main, "analyze_ticket", lambda message: analysis)
         monkeypatch.setattr(
             main,
             "search_similar_policies",
@@ -112,7 +129,7 @@ def fake_ai(monkeypatch):
 
 NEW_TICKET = {
     "customer_name": "Asha",
-    "message": "I want a refund for my order",
+    "message": "Where is my order delivery",
     "order_id": "ORD-1",
 }
 
@@ -129,7 +146,7 @@ def test_home_page_works(make_client):
 # ---------- Tests for creating tickets ----------
 
 def test_create_ticket_auto_resolve(make_client, fake_ai):
-    fake_ai(intent="refund", sentiment="neutral", priority="low")
+    fake_ai(intent="delivery", sentiment="neutral", priority="low")
     client, fake_db = make_client()
 
     response = client.post("/tickets", json=NEW_TICKET)
@@ -142,8 +159,18 @@ def test_create_ticket_auto_resolve(make_client, fake_ai):
     assert fake_db.committed is True
 
 
+def test_create_ticket_returns_a_decision_reason(make_client, fake_ai):
+    fake_ai()
+    client, _ = make_client()
+
+    body = client.post("/tickets", json=NEW_TICKET).json()
+
+    assert isinstance(body["decision_reason"], str)
+    assert body["decision_reason"]
+
+
 def test_create_ticket_needs_human_review(make_client, fake_ai):
-    fake_ai(intent="refund", sentiment="neutral", priority="high")
+    fake_ai(intent="delivery", sentiment="neutral", priority="high")
     client, _ = make_client()
 
     body = client.post("/tickets", json=NEW_TICKET).json()
@@ -151,6 +178,35 @@ def test_create_ticket_needs_human_review(make_client, fake_ai):
     assert body["decision"] == "human_review"
     assert body["status"] == "pending_review"
     assert body["review_status"] == "pending_review"
+
+
+def test_refund_requests_always_need_human_review(make_client, fake_ai):
+    fake_ai(intent="refund", sentiment="neutral", priority="low")
+    client, _ = make_client()
+
+    body = client.post("/tickets", json=NEW_TICKET).json()
+
+    assert body["decision"] == "human_review"
+    assert body["review_status"] == "pending_review"
+
+
+def test_unknown_intent_is_escalated(make_client, fake_ai):
+    fake_ai(intent="other", sentiment="neutral", priority="low")
+    client, _ = make_client()
+
+    body = client.post("/tickets", json=NEW_TICKET).json()
+
+    assert body["decision"] == "escalate"
+    assert body["status"] == "pending_review"
+
+
+def test_low_confidence_needs_human_review(make_client, fake_ai):
+    fake_ai(intent="delivery", confidence=0.40)
+    client, _ = make_client()
+
+    body = client.post("/tickets", json=NEW_TICKET).json()
+
+    assert body["decision"] == "human_review"
 
 
 def test_create_ticket_removes_duplicate_policies(make_client, fake_ai):
@@ -169,6 +225,155 @@ def test_create_ticket_missing_field_is_rejected(make_client):
     response = client.post("/tickets", json=bad_ticket)
 
     assert response.status_code == 422
+
+
+def test_whitespace_only_message_is_rejected(make_client):
+    client, _ = make_client()
+    bad_ticket = {"customer_name": "Asha", "message": "   ", "order_id": "ORD-1"}
+
+    response = client.post("/tickets", json=bad_ticket)
+
+    assert response.status_code == 400
+
+
+def test_too_long_message_is_rejected(make_client):
+    client, _ = make_client()
+    bad_ticket = {"customer_name": "Asha", "message": "x" * 2001, "order_id": "ORD-1"}
+
+    response = client.post("/tickets", json=bad_ticket)
+
+    assert response.status_code == 422
+
+
+# ---------- Tests for failures inside the pipeline ----------
+
+def test_analysis_failure_returns_500(make_client, fake_ai, monkeypatch):
+    fake_ai()
+    monkeypatch.setattr(main, "analyze_ticket", boom)
+    client, _ = make_client()
+
+    response = client.post("/tickets", json=NEW_TICKET)
+
+    assert response.status_code == 500
+
+
+def test_policy_search_failure_sends_ticket_to_human(make_client, fake_ai, monkeypatch):
+    fake_ai()
+    monkeypatch.setattr(main, "search_similar_policies", boom)
+    client, fake_db = make_client()
+
+    response = client.post("/tickets", json=NEW_TICKET)
+    body = response.json()
+
+    assert response.status_code == 200
+    assert body["decision"] == "human_review"
+    assert body["matched_policies"] == []
+    assert fake_db.committed is True
+
+
+def test_no_matching_policy_sends_ticket_to_human(make_client, fake_ai, monkeypatch):
+    fake_ai()
+    monkeypatch.setattr(main, "search_similar_policies", lambda message, limit=3: [])
+    client, _ = make_client()
+
+    body = client.post("/tickets", json=NEW_TICKET).json()
+
+    assert body["decision"] == "human_review"
+
+
+def test_reply_failure_uses_safe_fallback(make_client, fake_ai, monkeypatch):
+    fake_ai()
+    monkeypatch.setattr(main, "generate_response", boom)
+    client, _ = make_client()
+
+    response = client.post("/tickets", json=NEW_TICKET)
+    body = response.json()
+
+    assert response.status_code == 200
+    assert body["customer_response"] == main.FALLBACK_RESPONSE
+    assert body["decision"] == "human_review"
+
+
+# ---------- Tests for pagination ----------
+
+def test_get_tickets_works_with_pagination(make_client):
+    client, _ = make_client(ticket=None)
+
+    response = client.get("/tickets?skip=0&limit=2")
+
+    assert response.status_code == 200
+    assert response.json() == []
+
+
+@pytest.mark.parametrize("query", ["limit=0", "limit=501", "skip=-1"])
+def test_invalid_pagination_is_rejected(make_client, query):
+    client, _ = make_client()
+
+    response = client.get(f"/tickets?{query}")
+
+    assert response.status_code == 422
+
+
+def test_pending_review_supports_pagination(make_client):
+    client, _ = make_client(ticket=None)
+
+    response = client.get("/tickets/pending-review?skip=0&limit=5")
+
+    assert response.status_code == 200
+
+
+# ---------- Tests for login (API key) ----------
+
+def test_missing_api_key_is_rejected(make_client, monkeypatch):
+    monkeypatch.setenv("SUPPORTFLOW_API_KEY", "secret")
+    client, _ = make_client()
+
+    assert client.get("/tickets").status_code == 401
+
+
+def test_wrong_api_key_is_rejected(make_client, monkeypatch):
+    monkeypatch.setenv("SUPPORTFLOW_API_KEY", "secret")
+    client, _ = make_client()
+
+    response = client.get("/tickets", headers={"X-API-Key": "wrong"})
+
+    assert response.status_code == 401
+
+
+def test_correct_api_key_is_accepted(make_client, monkeypatch):
+    monkeypatch.setenv("SUPPORTFLOW_API_KEY", "secret")
+    client, _ = make_client()
+
+    response = client.get("/tickets", headers={"X-API-Key": "secret"})
+
+    assert response.status_code == 200
+
+
+def test_creating_ticket_needs_api_key_when_login_is_on(make_client, fake_ai, monkeypatch):
+    fake_ai()
+    monkeypatch.setenv("SUPPORTFLOW_API_KEY", "secret")
+    client, _ = make_client()
+
+    assert client.post("/tickets", json=NEW_TICKET).status_code == 401
+
+    ok = client.post("/tickets", json=NEW_TICKET, headers={"X-API-Key": "secret"})
+    assert ok.status_code == 200
+
+
+def test_review_needs_api_key_when_login_is_on(make_client, monkeypatch):
+    monkeypatch.setenv("SUPPORTFLOW_API_KEY", "secret")
+    client, _ = make_client(make_ticket())
+
+    response = client.patch("/tickets/5/review", json={"action": "approve"})
+
+    assert response.status_code == 401
+
+
+def test_home_page_stays_public_when_login_is_on(make_client, monkeypatch):
+    monkeypatch.setenv("SUPPORTFLOW_API_KEY", "secret")
+    client, _ = make_client()
+
+    assert client.get("/").status_code == 200
 
 
 # ---------- Tests for reviewing tickets ----------

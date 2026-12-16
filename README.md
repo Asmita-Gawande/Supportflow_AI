@@ -259,7 +259,7 @@ The suite covers:
 - Intent, sentiment and priority detection (including whole-word edge cases)
 - API validation, pagination, login and webhook secrets
 - Failure handling: analysis, policy search, reply generation and LLM timeouts
-- LLM safety checks: unsafe promises, empty replies and cut-off replies
+- LLM safety checks: unsafe promises, empty replies 
 
 External services are replaced with fakes, so the tests run in seconds with no database or internet connection.
 
